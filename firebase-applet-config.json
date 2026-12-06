@@ -1,12 +1,10 @@
 {
-  "projectId": "complete-art-q1w5c",
-  "appId": "1:257897666185:web:180ecbbb4ecb9d0a571858",
-  "apiKey": "AIzaSyBEKNYHval2X_EeqbivpV3kj2z7d08RrCo",
-  "authDomain": "complete-art-q1w5c.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-aspecialbirthday-3dbc92c0-1a09-4ae8-85dd-9909e1cfa002",
-  "storageBucket": "complete-art-q1w5c.firebasestorage.app",
-  "messagingSenderId": "257897666185",
-  "measurementId": "",
-  "oAuthClientId": "257897666185-10mjlg5k1gllhopll6okvhbqef129tjv.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "projectId": "topup-master-6e4be",
+  "appId": "1:1056596860610:web:540be7f8b06c0dd018a55b",
+  "apiKey": "AIzaSyDoyJTM7k-BlgE24NLtN0HUyT_D2KqipBI",
+  "authDomain": "topup-master-6e4be.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "topup-master-6e4be.firebasestorage.app",
+  "messagingSenderId": "1056596860610",
+  "measurementId": "G-CB47V2D1S6"
 }
