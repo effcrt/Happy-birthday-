@@ -799,24 +799,14 @@
     var title = document.getElementById('cloud-sync-title');
     var desc = document.getElementById('cloud-sync-desc');
     var label = document.getElementById('cloud-auth-btn-label');
-    if (!bar || !title || !desc || !label) return;
+    var authBtn = document.getElementById('cloud-auth-btn');
+    if (!bar || !title || !desc) return;
 
-    if (info && info.isOwner) {
-      bar.classList.add('is-connected');
-      title.textContent = 'Permanent Live Save Active';
-      desc.textContent = 'Signed in as ' + (info.email || 'Owner') + ' · Changes save for everyone on the link.';
-      label.textContent = 'Sign Out';
-    } else if (info && info.signedIn) {
-      bar.classList.remove('is-connected');
-      title.textContent = 'Viewer Account (' + (info.email || '') + ')';
-      desc.textContent = 'Switch to the owner Google account to publish permanent live edits.';
-      label.textContent = 'Switch Account';
-    } else {
-      bar.classList.remove('is-connected');
-      title.textContent = 'Permanent Live Save';
-      desc.textContent = 'Sign in with Google so every visitor on your live link sees your photos & edits permanently.';
-      label.textContent = 'Sign In';
-    }
+    bar.classList.add('is-connected');
+    title.textContent = 'Firebase Cloud Database Active';
+    desc.textContent = 'All changes & photos save permanently to Firebase for all phones and visitors.';
+    if (label) label.textContent = 'Connected';
+    if (authBtn) authBtn.style.display = 'none';
   }
 
   function mergeCloudPayloadIntoConfig(cloudCfg) {
@@ -876,28 +866,7 @@
 
     if (cloudAuthBtn) {
       cloudAuthBtn.addEventListener('click', function () {
-        var cs = global.MituCloudStore;
-        if (!cs) {
-          setDrawerStatus('Cloud sync is still loading. Please try again in a second.', true);
-          return;
-        }
-        var state = cs.getAuthState();
-        if (state && state.isOwner) {
-          cs.signOutOwner();
-          setDrawerStatus('Signed out from live publishing.', false);
-        } else {
-          cs.signInOwner()
-            .then(function (res) {
-              if (res && res.isOwner) {
-                setDrawerStatus('Signed in! Click "Save Changes" to publish permanently for everyone.', false);
-              } else {
-                setDrawerStatus('Signed in, but only the site owner email can publish live edits.', true);
-              }
-            })
-            .catch(function () {
-              setDrawerStatus('Google sign-in was cancelled or blocked.', true);
-            });
-        }
+        setDrawerStatus('Firebase Cloud Database is active and ready to save permanently.', false);
       });
     }
 
@@ -976,22 +945,21 @@
         }
 
         saveBtn.disabled = true;
-        setDrawerStatus('Saving permanently online so everyone on your link can see it...', false);
+        setDrawerStatus('Firebase-এ স্থায়ীভাবে সেভ হচ্ছে...', false);
         cs.savePublicConfig(config)
           .then(function () {
             saveBtn.disabled = false;
-            setDrawerStatus('Saved permanently! Everyone opening your live link will see your photos and edits.', false);
-            setTimeout(closePersonalizeDrawer, 900);
+            setDrawerStatus('সফলভাবে Firebase-এ সেভ হয়েছে! এখন যে কোনো ডিভাইস বা লিংকে ঢুকলে এই ছবি ও তথ্য দেখা যাবে।', false);
+            setTimeout(closePersonalizeDrawer, 1100);
           })
           .catch(function (err) {
             saveBtn.disabled = false;
+            console.error('Cloud save failed:', err);
             var msg = err && err.message ? err.message : '';
-            if (msg === 'OWNER_ONLY') {
-              setDrawerStatus('Only the site owner Google account can publish live. Saved locally in this browser.', true);
-            } else if (msg === 'AUDIO_TOO_LARGE') {
-              setDrawerStatus('Audio clip exceeds 500KB limit for cloud save. Use a shorter clip or MP3 link.', true);
+            if (msg === 'AUDIO_TOO_LARGE') {
+              setDrawerStatus('Audio file is too large for cloud save. Please use a shorter clip.', true);
             } else {
-              setDrawerStatus('Saved in this browser. Sign in with your owner Google account above to save permanently for everyone.', true);
+              setDrawerStatus('Save error: ' + (err.message || 'Check connection'), true);
             }
           });
       });
