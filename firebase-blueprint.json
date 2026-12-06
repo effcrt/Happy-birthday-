@@ -1,0 +1,306 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Shared public configuration for MITU's birthday surprise experience.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "relationship": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "birthdayDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "mainGreeting": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "secondaryGreeting": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"]
+        },
+        "calendarNote": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "storyIntro": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "letter": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "musicTrackTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "musicCustomUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "finaleTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "finaleSubtitle": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "finaleMessage": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "finalePhoto": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "finaleBackdropPhoto": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "finaleFrameCaption": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "reasons": {
+          "type": "array",
+          "description": "Bounded list of up to 10 special friendship reason cards."
+        },
+        "storyPillars": {
+          "type": "array",
+          "description": "Bounded list of up to 6 story pillar cards."
+        },
+        "timeline": {
+          "type": "array",
+          "description": "Bounded list of up to 12 timeline milestone cards."
+        },
+        "quotes": {
+          "type": "array",
+          "description": "Bounded list of up to 12 friendship quote entries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "name",
+        "relationship",
+        "birthdayDate",
+        "mainGreeting",
+        "secondaryGreeting",
+        "theme",
+        "calendarNote",
+        "storyIntro",
+        "letter",
+        "musicTrackTitle",
+        "musicCustomUrl",
+        "finaleTitle",
+        "finaleSubtitle",
+        "finaleMessage",
+        "finalePhoto",
+        "finaleBackdropPhoto",
+        "finaleFrameCaption",
+        "reasons",
+        "storyPillars",
+        "timeline",
+        "quotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PhotoSlide": {
+      "title": "PhotoSlide",
+      "description": "Individual keepsake photo slide and gallery frame for MITU's surprise.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "order": {
+          "type": "integer"
+        },
+        "src": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450000
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "dateLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "transition": {
+          "type": "string",
+          "enum": ["fade", "zoom", "slide-right", "slide-left", "blur"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "order",
+        "src",
+        "title",
+        "dateLabel",
+        "message",
+        "transition",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScratchPhoto": {
+      "title": "ScratchPhoto",
+      "description": "Secret scratch-off photo surprise card revealed when scratched.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "order": {
+          "type": "integer"
+        },
+        "src": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450000
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "order",
+        "src",
+        "title",
+        "caption",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteMedia": {
+      "title": "SiteMedia",
+      "description": "Optional uploaded compact custom audio clip or media asset for the live site.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 750000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "mimeType", "dataUrl", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted admin role marker document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Stores the public live configuration document ('main') readable by all visitors and writable only by the verified site owner."
+    },
+    "/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/PhotoSlide" },
+      "description": "Stores each photo slide/gallery card individually so uploaded compressed images persist reliably across devices."
+    },
+    "/scratch_photos/{scratchId}": {
+      "schema": { "$ref": "#/entities/ScratchPhoto" },
+      "description": "Stores secret scratch-to-reveal photo cards so visitors can scratch and discover MITU's photos."
+    },
+    "/site_media/{mediaId}": {
+      "schema": { "$ref": "#/entities/SiteMedia" },
+      "description": "Stores optional compact uploaded audio track for the live site."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Trusted admin lookup documents."
+    }
+  }
+}

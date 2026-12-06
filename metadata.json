@@ -1,0 +1,6 @@
+{
+  "name": "A Special Birthday Surprise for MITU",
+  "description": "A luxury dark, interactive, cinematic friendship birthday celebration crafted for MITU on 8 December 2026.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
