@@ -1,290 +1,39 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Global default-deny safety net
-    match /{document=**} {
-      allow read, write: if false;
-    }
-
-    function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
-    }
-
-    function incoming() {
-      return request.resource.data;
-    }
-
-    function existing() {
-      return resource.data;
-    }
-
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
     function isSiteOwner() {
-      return isSignedIn() &&
+      return request.auth != null &&
         request.auth.token.email_verified == true &&
-        (
-          request.auth.token.email == 'facebookmd522@gmail.com' ||
-          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-        );
+        request.auth.token.email == 'facebookmd522@gmail.com';
     }
 
-    function isValidReasonList(list) {
-      return list is list &&
-        list.size() <= 10 &&
-        (
-          list.size() == 0 ||
-          (
-            list[0] is map &&
-            list[0].keys().hasAll(['icon', 'title', 'description']) &&
-            list[0].keys().hasOnly(['icon', 'title', 'description']) &&
-            list[0].icon is string && list[0].icon.size() <= 80 &&
-            list[0].title is string && list[0].title.size() <= 120 &&
-            list[0].description is string && list[0].description.size() <= 400
-          )
-        );
-    }
-
-    function isValidPillarList(list) {
-      return list is list &&
-        list.size() <= 6 &&
-        (
-          list.size() == 0 ||
-          (
-            list[0] is map &&
-            list[0].keys().hasAll(['kicker', 'title', 'description']) &&
-            list[0].keys().hasOnly(['kicker', 'title', 'description']) &&
-            list[0].kicker is string && list[0].kicker.size() <= 100 &&
-            list[0].title is string && list[0].title.size() <= 120 &&
-            list[0].description is string && list[0].description.size() <= 500
-          )
-        );
-    }
-
-    function isValidTimelineList(list) {
-      return list is list &&
-        list.size() <= 12 &&
-        (
-          list.size() == 0 ||
-          (
-            list[0] is map &&
-            list[0].keys().hasAll(['year', 'title', 'description']) &&
-            list[0].keys().hasOnly(['year', 'title', 'description']) &&
-            list[0].year is string && list[0].year.size() <= 100 &&
-            list[0].title is string && list[0].title.size() <= 120 &&
-            list[0].description is string && list[0].description.size() <= 500
-          )
-        );
-    }
-
-    function isValidQuoteList(list) {
-      return list is list &&
-        list.size() <= 12 &&
-        (
-          list.size() == 0 ||
-          (
-            list[0] is map &&
-            list[0].keys().hasAll(['text', 'author']) &&
-            list[0].keys().hasOnly(['text', 'author']) &&
-            list[0].text is string && list[0].text.size() <= 400 &&
-            list[0].author is string && list[0].author.size() <= 120
-          )
-        );
-    }
-
-    function isValidSiteConfig(data) {
-      return data.keys().hasAll([
-          'ownerUid', 'name', 'relationship', 'birthdayDate',
-          'mainGreeting', 'secondaryGreeting', 'theme', 'calendarNote',
-          'storyIntro', 'letter', 'musicTrackTitle', 'musicCustomUrl',
-          'finaleTitle', 'finaleSubtitle', 'finaleMessage',
-          'finalePhoto', 'finaleBackdropPhoto', 'finaleFrameCaption',
-          'reasons', 'storyPillars', 'timeline', 'quotes',
-          'createdAt', 'updatedAt'
-        ]) &&
-        data.keys().hasOnly([
-          'ownerUid', 'name', 'relationship', 'birthdayDate',
-          'mainGreeting', 'secondaryGreeting', 'theme', 'calendarNote',
-          'storyIntro', 'letter', 'musicTrackTitle', 'musicCustomUrl',
-          'finaleTitle', 'finaleSubtitle', 'finaleMessage',
-          'finalePhoto', 'finaleBackdropPhoto', 'finaleFrameCaption',
-          'reasons', 'storyPillars', 'timeline', 'quotes',
-          'createdAt', 'updatedAt'
-        ]) &&
-        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
-        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
-        data.relationship is string && data.relationship.size() <= 80 &&
-        data.birthdayDate is string && data.birthdayDate.size() >= 1 && data.birthdayDate.size() <= 60 &&
-        data.mainGreeting is string && data.mainGreeting.size() >= 1 && data.mainGreeting.size() <= 160 &&
-        data.secondaryGreeting is string && data.secondaryGreeting.size() <= 300 &&
-        data.theme is string && data.theme in ['dark', 'light'] &&
-        data.calendarNote is string && data.calendarNote.size() <= 240 &&
-        data.storyIntro is string && data.storyIntro.size() <= 600 &&
-        data.letter is string && data.letter.size() <= 4000 &&
-        data.musicTrackTitle is string && data.musicTrackTitle.size() <= 120 &&
-        data.musicCustomUrl is string && data.musicCustomUrl.size() <= 1000 &&
-        data.finaleTitle is string && data.finaleTitle.size() <= 160 &&
-        data.finaleSubtitle is string && data.finaleSubtitle.size() <= 260 &&
-        data.finaleMessage is string && data.finaleMessage.size() <= 600 &&
-        data.finalePhoto is string && data.finalePhoto.size() <= 350000 &&
-        data.finaleBackdropPhoto is string && data.finaleBackdropPhoto.size() <= 1000 &&
-        data.finaleFrameCaption is string && data.finaleFrameCaption.size() <= 300 &&
-        isValidReasonList(data.reasons) &&
-        isValidPillarList(data.storyPillars) &&
-        isValidTimelineList(data.timeline) &&
-        isValidQuoteList(data.quotes) &&
-        data.createdAt is timestamp &&
-        data.updatedAt is timestamp;
-    }
-
-    function isValidPhotoSlide(data) {
-      return data.keys().hasAll([
-          'ownerUid', 'order', 'src', 'title', 'dateLabel',
-          'message', 'transition', 'createdAt', 'updatedAt'
-        ]) &&
-        data.keys().hasOnly([
-          'ownerUid', 'order', 'src', 'title', 'dateLabel',
-          'message', 'transition', 'createdAt', 'updatedAt'
-        ]) &&
-        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
-        data.order is int && data.order >= 0 && data.order <= 50 &&
-        data.src is string && data.src.size() >= 1 && data.src.size() <= 450000 &&
-        data.title is string && data.title.size() <= 120 &&
-        data.dateLabel is string && data.dateLabel.size() <= 120 &&
-        data.message is string && data.message.size() <= 500 &&
-        data.transition is string && data.transition in ['fade', 'zoom', 'slide-right', 'slide-left', 'blur'] &&
-        data.createdAt is timestamp &&
-        data.updatedAt is timestamp;
-    }
-
-    function isValidScratchPhoto(data) {
-      return data.keys().hasAll([
-          'ownerUid', 'order', 'src', 'title', 'caption', 'createdAt', 'updatedAt'
-        ]) &&
-        data.keys().hasOnly([
-          'ownerUid', 'order', 'src', 'title', 'caption', 'createdAt', 'updatedAt'
-        ]) &&
-        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
-        data.order is int && data.order >= 0 && data.order <= 20 &&
-        data.src is string && data.src.size() >= 1 && data.src.size() <= 450000 &&
-        data.title is string && data.title.size() <= 120 &&
-        data.caption is string && data.caption.size() <= 300 &&
-        data.createdAt is timestamp &&
-        data.updatedAt is timestamp;
-    }
-
-    function isValidSiteMedia(data) {
-      return data.keys().hasAll(['ownerUid', 'mimeType', 'dataUrl', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['ownerUid', 'mimeType', 'dataUrl', 'createdAt', 'updatedAt']) &&
-        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
-        data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 80 &&
-        data.dataUrl is string && data.dataUrl.size() >= 1 && data.dataUrl.size() <= 750000 &&
-        data.createdAt is timestamp &&
-        data.updatedAt is timestamp;
-    }
-
-    // Connection check document (read-only health probe)
     match /test/connection {
       allow get: if true;
       allow list, write: if false;
     }
 
-    // Shared public celebration config (single doc 'main')
     match /site_config/{configId} {
-      allow get: if isValidId(configId) && configId == 'main';
-      allow list: if false;
-      allow create: if isSiteOwner() &&
-        isValidId(configId) && configId == 'main' &&
-        isValidSiteConfig(incoming()) &&
-        incoming().ownerUid == request.auth.uid &&
-        incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time;
-      allow update: if isSiteOwner() &&
-        isValidId(configId) && configId == 'main' &&
-        isValidSiteConfig(incoming()) &&
-        incoming().ownerUid == existing().ownerUid &&
-        incoming().createdAt == existing().createdAt &&
-        incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'name', 'relationship', 'birthdayDate',
-          'mainGreeting', 'secondaryGreeting', 'theme', 'calendarNote',
-          'storyIntro', 'letter', 'musicTrackTitle', 'musicCustomUrl',
-          'finaleTitle', 'finaleSubtitle', 'finaleMessage',
-          'finalePhoto', 'finaleBackdropPhoto', 'finaleFrameCaption',
-          'reasons', 'storyPillars', 'timeline', 'quotes', 'updatedAt'
-        ]);
-      allow delete: if isSiteOwner() && isValidId(configId) && configId == 'main';
+      allow get, list: if true;
+      allow create, update, delete: if isSiteOwner();
     }
 
-    // Keepsake photos & slideshow frames
     match /photos/{photoId} {
-      allow get: if isValidId(photoId);
-      allow list: if existing().order >= 0 && existing().order <= 50;
-      allow create: if isSiteOwner() &&
-        isValidId(photoId) &&
-        isValidPhotoSlide(incoming()) &&
-        incoming().ownerUid == request.auth.uid &&
-        incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time;
-      allow update: if isSiteOwner() &&
-        isValidId(photoId) &&
-        isValidPhotoSlide(incoming()) &&
-        incoming().ownerUid == existing().ownerUid &&
-        incoming().createdAt == existing().createdAt &&
-        incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'order', 'src', 'title', 'dateLabel', 'message', 'transition', 'updatedAt'
-        ]);
-      allow delete: if isSiteOwner() && isValidId(photoId);
+      allow get, list: if true;
+      allow create, update, delete: if isSiteOwner();
     }
 
-    // Secret scratch-to-reveal photo cards
     match /scratch_photos/{scratchId} {
-      allow get: if isValidId(scratchId);
-      allow list: if existing().order >= 0 && existing().order <= 20;
-      allow create: if isSiteOwner() &&
-        isValidId(scratchId) &&
-        isValidScratchPhoto(incoming()) &&
-        incoming().ownerUid == request.auth.uid &&
-        incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time;
-      allow update: if isSiteOwner() &&
-        isValidId(scratchId) &&
-        isValidScratchPhoto(incoming()) &&
-        incoming().ownerUid == existing().ownerUid &&
-        incoming().createdAt == existing().createdAt &&
-        incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly([
-          'order', 'src', 'title', 'caption', 'updatedAt'
-        ]);
-      allow delete: if isSiteOwner() && isValidId(scratchId);
+      allow get, list: if true;
+      allow create, update, delete: if isSiteOwner();
     }
 
-    // Optional uploaded audio track / media
     match /site_media/{mediaId} {
-      allow get: if isValidId(mediaId);
-      allow list: if false;
-      allow create: if isSiteOwner() &&
-        isValidId(mediaId) &&
-        isValidSiteMedia(incoming()) &&
-        incoming().ownerUid == request.auth.uid &&
-        incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time;
-      allow update: if isSiteOwner() &&
-        isValidId(mediaId) &&
-        isValidSiteMedia(incoming()) &&
-        incoming().ownerUid == existing().ownerUid &&
-        incoming().createdAt == existing().createdAt &&
-        incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['mimeType', 'dataUrl', 'updatedAt']);
-      allow delete: if isSiteOwner() && isValidId(mediaId);
+      allow get, list: if true;
+      allow create, update, delete: if isSiteOwner();
     }
 
-    // Admins registry (read own marker only, managed via console)
     match /admins/{adminId} {
-      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow get: if request.auth != null && request.auth.uid == adminId;
       allow list, write: if false;
     }
   }

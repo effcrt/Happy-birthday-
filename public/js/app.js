@@ -1073,6 +1073,7 @@
     var fwBtn = document.getElementById('launch-fireworks-btn');
     var blBtn = document.getElementById('release-balloons-btn');
     var finFwBtn = document.getElementById('finale-fireworks-btn');
+    var finEditBtn = document.getElementById('finale-personalize-btn');
     var replayBtn = document.getElementById('replay-surprise-btn');
 
     if (fwBtn) {
@@ -1095,6 +1096,15 @@
         global.MituFX.burstConfetti(90);
         global.MituFX.releaseBalloons(12);
       });
+    }
+
+    if (finEditBtn) {
+      finEditBtn.addEventListener('click', openPersonalizeDrawer);
+    }
+
+    var secretTrigger = document.getElementById('secret-admin-trigger');
+    if (secretTrigger) {
+      secretTrigger.addEventListener('click', openPersonalizeDrawer);
     }
 
     if (replayBtn) {
@@ -1142,13 +1152,6 @@
       global.MituFX.burstConfetti(100);
       global.MituFX.releaseBalloons(12);
       global.MituFX.spawnFriendshipHearts(8);
-
-      setTimeout(function () {
-        var celebEl = document.getElementById('celebration-section');
-        if (celebEl) {
-          celebEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 1700);
     });
 
     global.MituCake.init(function onCandlesBlown() {
